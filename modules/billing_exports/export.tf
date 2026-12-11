@@ -5,22 +5,6 @@ locals {
   export_schedule_end         = "2099-12-31T00:00:00Z"
 }
 
-resource "terraform_data" "export_schedule_start" {
-  count = var.provision_billing_exports ? 1 : 0
-
-  input = formatdate("YYYY-MM-DD'T'00:00:00Z", timeadd(plantimestamp(), "24h"))
-
-  triggers_replace = [
-    var.export_name,
-    local.billing_account_resource_id,
-    var.location,
-  ]
-
-  lifecycle {
-    ignore_changes = [input]
-  }
-}
-
 # https://learn.microsoft.com/en-us/rest/api/cost-management/exports/create-or-update?view=rest-cost-management-2025-03-01&tabs=HTTP
 resource "azapi_resource" "focus_cost_export" {
   count = var.provision_billing_exports ? 1 : 0
@@ -62,7 +46,7 @@ resource "azapi_resource" "focus_cost_export" {
         status     = "Active"
         recurrence = "Daily"
         recurrencePeriod = {
-          from = terraform_data.export_schedule_start[0].output
+          from = formatdate("YYYY-MM-DD'T'00:00:00Z", timeadd(plantimestamp(), "24h"))
           to   = local.export_schedule_end
         }
       }
@@ -72,6 +56,10 @@ resource "azapi_resource" "focus_cost_export" {
   response_export_values = ["identity.principalId"]
 
   lifecycle {
+    # The start date is set when the export is created. Changing it later would
+    # need the export's eTag, which azapi doesn't send, so the update would fail.
+    ignore_changes = [body.properties.schedule.recurrencePeriod.from]
+
     precondition {
       condition     = var.billing_account_id != null
       error_message = "billing_account_id is required to create the FOCUS cost export."

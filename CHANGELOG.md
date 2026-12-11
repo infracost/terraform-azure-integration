@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/infracost/terraform-azure-integration/compare/v0.6.1...v0.6.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* don't update the cost export's start date after it's created ([#24](https://github.com/infracost/terraform-azure-integration/issues/24)) ([16c1dbb](https://github.com/infracost/terraform-azure-integration/commit/16c1dbb843faf13efb5a2a7a6efb911baace0e8d))
+
 ## [0.6.1](https://github.com/infracost/terraform-azure-integration/compare/v0.6.0...v0.6.1) (2026-11-02)
 
 
